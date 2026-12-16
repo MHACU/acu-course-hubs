@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACU — Courses & Sections</title>
+<style>
+  :root{
+    --ink:#12151c; --muted:#5d6472; --line:#e5e8ef; --bg:#f5f6fa; --card:#ffffff;
+    --mech:#e07a1f; --phys:#8d9099; --math:#2f6fd0; --chem:#c0392b;
+    --draw:#3f7f4f; --eth:#7d5aa6; --eng:#2f9e63;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+       line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+  header{background:#12151c;color:#fff;border-radius:18px;padding:26px 24px;margin-bottom:22px}
+  header h1{margin:0 0 6px;font-size:24px;font-weight:700;letter-spacing:-.2px}
+  header p{margin:0;color:#b9bfcc;font-size:14px}
+  .banner{display:flex;gap:12px;align-items:flex-start;background:#fff7e8;border:1px solid #f0dcb4;
+          border-radius:14px;padding:14px 16px;margin-bottom:24px;font-size:14px}
+  .banner b{color:#8a5a00}
+  h2{font-size:17px;margin:26px 0 10px;display:flex;align-items:center;gap:9px}
+  h2 .dot{width:9px;height:9px;border-radius:50%;background:#12151c;flex:0 0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:16px}
+  .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .head .name{font-size:16px;font-weight:700}
+  .head .code{font-size:12px;color:var(--muted);background:#f0f2f7;border-radius:6px;padding:2px 7px}
+  .head .count{font-size:12px;color:var(--muted)}
+  .open{font-size:13px;font-weight:600;color:#12151c;text-decoration:none;border:1px solid var(--line);
+        border-radius:9px;padding:5px 11px;background:#fafbfd;margin-inline-start:auto}
+  .open:hover{background:#eef1f7}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:8px;margin-bottom:12px}
+  a.row{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:11px;
+        padding:9px 11px;background:#fcfcfe;transition:background .12s,border-color .12s}
+  a.row:hover{background:#f2f5fb;border-color:#cfd6e6}
+  a.row .t{font-size:13.5px;font-weight:600}
+  a.row .d{font-size:12px;color:var(--muted);margin-top:1px}
+  .accent{width:100%;height:3px;border-radius:3px;margin-bottom:12px;background:#dfe3ec}
+  .mech .accent{background:var(--mech)} .phys .accent{background:var(--phys)} .math .accent{background:var(--math)}
+  .chem .accent{background:var(--chem)} .draw .accent{background:var(--draw)} .eng .accent{background:var(--eng)}
+  .eth{border-style:dashed;background:#fbf9fd}
+  .eth .accent{background:var(--eth)}
+  .tag{font-size:11.5px;font-weight:700;color:#6d3fa8;background:#f2ecfa;border-radius:6px;padding:2px 8px}
+  footer{margin-top:30px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+  .back{display:inline-block;font-size:13px;color:#12151c;text-decoration:none;margin-bottom:14px;
+        border:1px solid var(--line);border-radius:9px;padding:6px 12px;background:#fff}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .chips a{font-size:13px;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);
+           border-radius:999px;padding:6px 13px}
+  .chips a:hover{background:#f2f5fb;border-color:#cfd6e6}
+  .row.soon{opacity:.62;cursor:default}
+  .row.soon .d{color:#8a5a00}
+  .toplink{margin:2px 0 14px;font-size:12.5px}
+  .toplink a{color:var(--muted);text-decoration:none}
+  .toplink a:hover{color:var(--ink)}
+
+  /* ---- intro video block ---- */
+  .intro{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin-bottom:22px}
+  .intro-h{font-size:15px;font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:9px}
+  .intro-h .dot{width:9px;height:9px;border-radius:50%;background:#12151c;flex:0 0 auto}
+  .vidwrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+  .vidwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  .vidwrap video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;object-fit:contain;background:#000}
+  .intro-d{font-size:12.5px;color:var(--muted);margin-top:8px}
+  /* ---- exam bubble + panel (works with CSS only; JS adds Escape/backdrop) ---- */
+  #examBtn{position:fixed;top:14px;right:14px;z-index:60;width:56px;height:56px;border:0;padding:0;
+           border-radius:50%;background:#12151c;color:#fff;cursor:pointer;text-decoration:none;
+           box-shadow:0 6px 20px rgba(18,21,28,.28);display:flex;align-items:center;justify-content:center}
+  #examBtn::after{content:"";position:absolute;right:13px;bottom:-5px;width:12px;height:12px;
+           background:#12151c;border-radius:2px;transform:rotate(45deg);z-index:-1}
+  #examBtn svg{width:26px;height:26px;display:block}
+  #examBackdrop{position:fixed;inset:0;background:rgba(18,21,28,.18);z-index:59;display:none}
+  #exams{position:fixed;top:80px;right:10px;left:10px;max-width:430px;margin-inline-start:auto;z-index:61;
+           background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(18,21,28,.22);
+           padding:12px 12px 8px;display:none;max-height:calc(100vh - 96px);overflow:auto}
+  #exams:target,#exams.open{display:block}
+  #exams:target ~ #examBackdrop,#examBackdrop.open{display:block}
+  #exams .ph{display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px}
+  #exams .ph b{font-size:15px}
+  #exams .x{border:0;background:#f0f2f7;border-radius:9px;width:30px;height:30px;font-size:15px;line-height:30px;
+           text-align:center;color:#12151c;cursor:pointer;flex:0 0 auto;text-decoration:none}
+  #exams h4{font-size:12.5px;color:var(--muted);margin:12px 2px 6px;font-weight:700}
+  #exams table{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}
+  #exams th,#exams td{padding:6px 3px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;overflow-wrap:anywhere}
+  #exams th{font-size:11.5px;color:var(--muted);font-weight:700;background:#fafbfd}
+  #exams tbody tr:last-child td{border-bottom:0}
+  #exams td.nowrap{white-space:nowrap}
+  #exams td.sched-day{width:19%;white-space:normal;line-height:1.35;font-size:11px}
+  #exams td.sched-time{width:35%;font-size:11px}
+  #exams td.code{font-size:11px;color:var(--muted);direction:ltr;text-align:right;white-space:nowrap}
+  #exams td.soon{color:#8a5a00}
+  #exams tr.mine{background:#fff6e6}
+  #exams tr.mine td{font-weight:700}
+  #exams .me{display:inline-block;font-size:10.5px;font-weight:700;color:#8a5a00;background:#ffe9c2;
+           border-radius:999px;padding:1px 7px;margin-inline-start:6px;vertical-align:middle}
+  #exams .sub{direction:ltr;text-align:right;font-size:11.5px;color:#3a4152;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+
+<header>
+  <h1>ACU — Courses & Sections</h1>
+  <p>Seven subjects · the same section order in every subject · every link opens the original Drive folder in a new tab · 15 December 2026</p>
+</header>
+
+<div class="intro">
+  <div class="intro-h"><span class="dot"></span> Start here — the two-minute tour (2:02)</div>
+  <div class="vidwrap">
+    <video controls playsinline preload="metadata" title="00 - ACU Drive - Start Here (intro)"><source src="./intro.mp4" type="video/mp4">Your browser cannot play this video.</video>
+  </div>
+  <div class="intro-d">What is in the Drive and where everything sits · 2:02 · plays inside this page</div>
+</div>
+
+
+<div class="banner" style="background:#eef3fb;border-color:#cfdcf3">
+  <span>⏳</span>
+  <div><b>Not available yet:</b> <b>Math</b> videos and <b>Ethics</b> videos are still being prepared. They are not listed in the cards below until they exist, so nothing here is a dead entry.</div>
+</div>
+
+<div class="chips">
+  <a href="#mech">⚙️ Mechanics <span style="color:var(--muted)">BSE005n</span></a>
+  <a href="#phys">⚛️ Physics <span style="color:var(--muted)">BSE003n</span></a>
+  <a href="#math">📐 Math <span style="color:var(--muted)">BSE001n</span></a>
+  <a href="#chem">🧪 Chemistry <span style="color:var(--muted)">BSE008n</span></a>
+  <a href="#draw">✏️ Drawing <span style="color:var(--muted)">BSE007n</span></a>
+  <a href="#eng">🟩 English <span style="color:var(--muted)">LNG001n</span></a>
+  <a href="#eth">⚖️ Ethics <span style="color:var(--muted)">HUM001n</span></a>
+</div>
+
+<!-- ⚙️ Mechanics -->
+<div class="card mech" id="mech">
+  <div class="accent"></div>
+  <div class="head">
+    <span class="name">⚙️ Mechanics</span><span class="code">BSE005n</span>
+    <a class="open" href="https://drive.google.com/drive/folders/1ijEYOCQSS9QWetqdHqmvdtzewAHv3LoV" target="_blank" rel="noopener">Open subject</a>
+  </div>
+  <div class="grid">
+    <a class="row" href="https://drive.google.com/drive/folders/1c8q8B7wgARC6ihhVwE4nPh6GICZZdwZe" target="_blank" rel="noopener"><div class="t">📚 01 - General Study</div><div class="d">Notes, lectures and summaries</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1Xn5aoCPfXpeVR27ThrMPjJdujiSAPQ7X" target="_blank" rel="noopener"><div class="t">🎯 02 - Questions &amp; Practice</div><div class="d">Solved and unsolved sheets, past papers and mocks</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1bCQvR_WkqIoMNSGXOLWZ1F4P_DtGxVaT" target="_blank" rel="noopener"><div class="t">📝 03 - Final</div><div class="d">Final models and final revision</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1Az-6HgOA8z966nhxf9VZACTyDJcuDUaY" target="_blank" rel="noopener"><div class="t">📂 04 - Submissions &amp; Projects</div><div class="d">This subject's submissions</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1XBzB_nGL3NqvfNpP_FUk9k349qDJMrLp" target="_blank" rel="noopener"><div class="t">📖 05 - References &amp; Extra</div><div class="d">Books and extra references</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1t4l-2iw7d8jf4sM0nGGobQ9MPCM_zsKT" target="_blank" rel="noopener"><div class="t">🎥 Videos</div><div class="d">5 videos — Part 01, sheet 01 and sheet 07</div></a>
+  </div>
+  <div class="toplink"><a href="#top">↑ All subjects</a></div>
+</div>
+
+<!-- ⚛️ Physics -->
+<div class="card phys" id="phys">
+  <div class="accent"></div>
+  <div class="head">
+    <span class="name">⚛️ Physics</span><span class="code">BSE003n</span>
+    <a class="open" href="https://drive.google.com/drive/folders/1uFfeT77CKdlrcpTvHN8g_xrsew1yVd9P" target="_blank" rel="noopener">Open subject</a>
+  </div>
+  <div class="grid">
+    <a class="row" href="https://drive.google.com/drive/folders/1q0eY5USARY08phGG0Ag6wTKomvay-FcN" target="_blank" rel="noopener"><div class="t">📚 01 - General Study</div><div class="d">Notes, lectures and summaries</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1tpWYCQY3S0rvK4ZxypOr4tkNDPhRETFZ" target="_blank" rel="noopener"><div class="t">🎯 02 - Questions &amp; Practice</div><div class="d">Questions and practice</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1tP8htWe3OXzJUogAHizqHWg-1NMFGYv3" target="_blank" rel="noopener"><div class="t">📝 03 - Final</div><div class="d">The final and its models</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1DMjI8EmfIor-_s4M-t0xqdEUvyU5bUzF" target="_blank" rel="noopener"><div class="t">📂 04 - Submissions &amp; Projects</div><div class="d">This subject's submissions</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1kmYH91rJUmCFWkPWNuh8UQmIPuNQ7fXl" target="_blank" rel="noopener"><div class="t">📖 05 - References &amp; Extra</div><div class="d">Books and references</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/11yeDVLyFdfyqSmH6U1yvecWZ1e5Mfdpy" target="_blank" rel="noopener"><div class="t">🎥 Videos</div><div class="d">1 video — Lecture 02, vectors</div></a>
+  </div>
+  <div class="toplink"><a href="#top">↑ All subjects</a></div>
+</div>
+
+<!-- 📐 Math -->
+<div class="card math" id="math">
+  <div class="accent"></div>
+  <div class="head">
+    <span class="name">📐 Math</span><span class="code">BSE001n</span>
+    <a class="open" href="https://drive.google.com/drive/folders/1T_uYEAuGKhpA5KuaxwGhl3kMNu7nbQXc" target="_blank" rel="noopener">Open subject</a>
+  </div>
+  <div class="grid">
+    <a class="row" href="https://drive.google.com/drive/folders/1T8QrhZL-TVlhJmavy097gv6XKD7UL220" target="_blank" rel="noopener"><div class="t">📚 01 - General Study</div><div class="d">Notes &amp; summaries, quick revision, formula &amp; keywords, course map</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1bAtwh35IMZ755aUy5bxqmIQW2oc3xY1u" target="_blank" rel="noopener"><div class="t">🎯 02 - Questions &amp; Practice</div><div class="d">Questions and practice</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1iYrxad6zW8Se6xBaOL56583t2e0V124q" target="_blank" rel="noopener"><div class="t">📝 03 - Final</div><div class="d">The final and its models</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1yfjKh0fnONHYHxPECwaLAEoB0RurDzZB" target="_blank" rel="noopener"><div class="t">📂 04 - Submissions &amp; Projects</div><div class="d">This subject's submissions</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1wyw2h362s_skrIR4sbCQ8owWwn3TOhlF" target="_blank" rel="noopener"><div class="t">📖 05 - References &amp; Extra</div><div class="d">Books and references</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1SDKdtrgvph0Kw59Z6klVInmA4dYt_YII" target="_blank" rel="noopener"><div class="t">📁 01 - Lesson 01 - Matrices</div><div class="d">Lesson 01 explanation and questions</div></a>
+  </div>
+  <div class="toplink"><a href="#top">↑ All subjects</a></div>
+</div>
+
+<!-- 🧪 Chemistry -->
+<div class="card chem" id="chem">
+  <div class="accent"></div>
+  <div class="head">
+    <span class="name">🧪 Chemistry</span><span class="code">BSE008n</span>
+    <a class="open" href="https://drive.google.com/drive/folders/1NB6okqNcA8lXmVoPXV85-dcwMfhi4i-K" target="_blank" rel="noopener">Open subject</a>
+  </div>
+  <div class="grid">
+    <a class="row" href="https://drive.google.com/drive/folders/1-KxlPjT1KmnYXVIbdH3oPiB3_tbBq5im" target="_blank" rel="noopener"><div class="t">📚 01 - General Study</div><div class="d">Notes and summaries</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1Y1MkFItE6INN8cunEOwOTbYy-PtATxhg" target="_blank" rel="noopener"><div class="t">🎯 02 - Questions &amp; Practice</div><div class="d">Questions and practice</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1i_xFWuFQyPUtxNqlddr0sstep5sI5t7r" target="_blank" rel="noopener"><div class="t">📝 03 - Final</div><div class="d">The final and its models</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1_VcQe8qs6SUxQDZXc9WXtr8dWPKK-jGY" target="_blank" rel="noopener"><div class="t">📂 04 - Submissions &amp; Projects</div><div class="d">This subject's submissions</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1ASZVHpbdHFoE3r-LHweMAivjosSKmePB" target="_blank" rel="noopener"><div class="t">📖 05 - References &amp; Extra</div><div class="d">Books and references</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1-8PpgkaHZsFERPNnG2meW-ctqY-nqAzY" target="_blank" rel="noopener"><div class="t">🎥 Videos</div><div class="d">11 videos — English and Arabic</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1Xq_-JvZvaUJL2EZFqWGaMw_uOom-82-4" target="_blank" rel="noopener"><div class="t">📁 01 - Unit 01 - Lubrication</div><div class="d">The whole first unit</div></a>
+  </div>
+  <div class="toplink"><a href="#top">↑ All subjects</a></div>
+</div>
+
+<!-- ✏️ Drawing -->
+<div class="card draw" id="draw">
+  <div class="accent"></div>
+  <div class="head">
+    <span class="name">✏️ Drawing</span><span class="code">BSE007n</span>
+    <a class="open" href="https://drive.google.com/drive/folders/133BrbxxV28PtVBtBTzWl5upFHeoywjuh" target="_blank" rel="noopener">Open subject</a>
+  </div>
+  <div class="grid">
+    <a class="row" href="https://drive.google.com/drive/folders/1wwxiIsRtgjygwuTShSFx9RO6Wj-ERJjl" target="_blank" rel="noopener"><div class="t">📚 01 - General Study</div><div class="d">Notes and summaries</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1t1ZXBYFO5jIy-bB8QZ5kd9hb6CXBjUKd" target="_blank" rel="noopener"><div class="t">🎯 02 - Questions &amp; Practice</div><div class="d">Questions and practice</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1Ilo4SHk8aHU2zI7V-TRgMLLERJTNnxsr" target="_blank" rel="noopener"><div class="t">📝 03 - Final</div><div class="d">The final and its models</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1dY90eimWyzvfZV9HCqZBxnwW7lABZ6l7" target="_blank" rel="noopener"><div class="t">📂 04 - Submissions &amp; Projects</div><div class="d">This subject's submissions</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/13EXtGqAh1BUVYznTYlZMiFqJ-qaXMOfZ" target="_blank" rel="noopener"><div class="t">📖 05 - References &amp; Extra</div><div class="d">Books and references</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1uMOh9pgIPBySgTX0Idh6A38wTECL2Wjb" target="_blank" rel="noopener"><div class="t">🎥 Videos</div><div class="d">4 lessons — orthogonal projection (Part 01), tangency, isometric, three views</div></a>
+  </div>
+  <div class="toplink"><a href="#top">↑ All subjects</a></div>
+</div>
+
+<!-- 🟩 English -->
+<div class="card eng" id="eng">
+  <div class="accent"></div>
+  <div class="head">
+    <span class="name">🟩 English</span><span class="code">LNG001n</span>
+    <a class="open" href="https://drive.google.com/drive/folders/1ZPjEsm6_Leu5FllJalUmn66XQQ7ft_oT" target="_blank" rel="noopener">Open subject</a>
+  </div>
+  <div class="grid">
+    <a class="row" href="https://drive.google.com/drive/folders/1zWlX3wpLMyjw7ABqVlS7PwIdPQZQCB7v" target="_blank" rel="noopener"><div class="t">📚 01 - General Study</div><div class="d">Notes and summaries</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1z67ahwIMz8EbSXeva0YCfQKfnd05CuC5" target="_blank" rel="noopener"><div class="t">🎯 02 - Questions &amp; Practice</div><div class="d">Questions and practice</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/14FSUGf8LhhZPt1WGYIKyrHgJU_sGnm0x" target="_blank" rel="noopener"><div class="t">📝 03 - Final</div><div class="d">Final, presentations and writing</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1dEOWi0FEG9dZQaKs06CEcT265OFl6EFv" target="_blank" rel="noopener"><div class="t">📂 04 - Submissions &amp; Projects</div><div class="d">This subject's submissions</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1pCU714tLthYRSUwIZ6VDIPi0XEHiEtcV" target="_blank" rel="noopener"><div class="t">📖 05 - References &amp; Extra</div><div class="d">Books and references</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1rltTOZQ2UtoCsBtbmwx91cClTB3vBzmu" target="_blank" rel="noopener"><div class="t">🎥 Videos</div><div class="d">11 videos — English and Arabic</div></a>
+    <a class="row" href="https://drive.google.com/file/d/1Gss1E_NwPZbdHyQvmS5S5Nq0bQPujf3X/view" target="_blank" rel="noopener"><div class="t">🃏 Vocabulary — 311 words</div><div class="d">Every word in the course, by unit and level, with audio for each word</div></a>
+  </div>
+  <div class="toplink"><a href="#top">↑ All subjects</a></div>
+</div>
+
+<!-- ⚖️ Ethics -->
+<div class="card eth" id="eth">
+  <div class="accent"></div>
+  <div class="head">
+    <span class="name">⚖️ Ethics</span><span class="code">HUM001n</span>
+    <span class="tag">After the midterm — lectures 4, 5 and 6</span>
+    <a class="open" href="https://drive.google.com/drive/folders/1tkBo46XXdJ7ngM5mijaVJt9pT0pHGV9B" target="_blank" rel="noopener">Open subject</a>
+  </div>
+  <div class="grid">
+    <a class="row" href="https://drive.google.com/drive/folders/1_MdJNaB2_060TrGLQmM16OH642mI482_" target="_blank" rel="noopener"><div class="t">📚 01 - General Study</div><div class="d">Notes and summaries</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/16rPZUnSTnzY-rdY3cAXREeLPS2yfAW3C" target="_blank" rel="noopener"><div class="t">🎯 02 - Questions &amp; Practice</div><div class="d">Questions and practice</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1t5clEcra9VwyT3cFt8XRzp2izCZ9pE5q" target="_blank" rel="noopener"><div class="t">📝 03 - Final</div><div class="d">The final and its models</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1trvIYuH9FbgeRuMRokouqkIO6dC-bh5J" target="_blank" rel="noopener"><div class="t">📂 04 - Submissions &amp; Projects</div><div class="d">This subject's submissions</div></a>
+    <a class="row" href="https://drive.google.com/drive/folders/1W40Q1vVIXu8aZiJPwJ5tTZl6nH0AeUcI" target="_blank" rel="noopener"><div class="t">📖 05 - References &amp; Extra</div><div class="d">Books and references</div></a>
+  </div>
+  <div class="toplink"><a href="#top">↑ All subjects</a></div>
+</div>
+
+
+<h2 id="new"><span class="dot"></span>Latest additions</h2>
+<div class="list">
+  <a class="row" href="https://drive.google.com/file/d/1ky29_KVtqSllUZ1L_mtRyiJ6WOD_M9W4/view" target="_blank" rel="noopener"><div class="t">Chemistry - Unit 01 - Test (English edition)</div><div class="d">Chemistry · Videos / English Videos · 6:56</div></a>
+  <a class="row" href="https://drive.google.com/file/d/1_Mg5geoTZXnFd5jSzJaTezVb6NbjTzro/view" target="_blank" rel="noopener"><div class="t">ETHICS Part 01 - What engineering ethics is</div><div class="d">Ethics · 01 - General Study / Lectures &amp; Videos · 7:30</div></a>
+  <a class="row" href="https://drive.google.com/file/d/1jSbKoTNGc6k1ymVpwyt6G334ioWuNlO6/view" target="_blank" rel="noopener"><div class="t">MECHANICS Part 01 - Force in 2D (v2, math glyph fixed)</div><div class="d">Mechanics · Videos / English Videos · 8:27</div></a>
+  <a class="row" href="https://drive.google.com/file/d/1mIBWiWryLjEsfeK2dO_dj1MZhfP-Lcan/view" target="_blank" rel="noopener"><div class="t">DRAWING Part 01 - Orthogonal projection</div><div class="d">Drawing · 06 - Videos - board lessons · 7:03</div></a>
+  <a class="row" href="https://drive.google.com/file/d/1CiH_-nILCV1NwjWOQrcCbcSKvKRgIx09/view" target="_blank" rel="noopener"><div class="t">Math - 09 - Applications of Matrices</div><div class="d">Math · 01 - General Study / Notes &amp; Summaries</div></a>
+  <a class="row" href="https://drive.google.com/file/d/1SzMOSfKuKla_Sc9qD2xlTQwdR12x3C9D/view" target="_blank" rel="noopener"><div class="t">Math - 10 - Linear Transformations and Orthogonal Matrices</div><div class="d">Math · same folder</div></a>
+  <a class="row" href="https://drive.google.com/file/d/14kcqnty2VXDKwy87xoMDCk4HPPHEUdtk/view" target="_blank" rel="noopener"><div class="t">Math - 11 - Transition Matrices and Markov Chains</div><div class="d">Math · same folder</div></a>
+  <a class="row" href="https://drive.google.com/file/d/1o5zHDQmjsSV0t3WK6Qi395sq3uMWOPQ-/view" target="_blank" rel="noopener"><div class="t">Mechanics - Mock Final (doctor-style, 40 marks)</div><div class="d">Mechanics · 03 - Final Exam / Past Papers &amp; Mocks</div></a>
+  <a class="row" href="https://drive.google.com/file/d/1nfJGuig1n34LzAgzXISZzPw6mIKYO71f/view" target="_blank" rel="noopener"><div class="t">Mechanics - Mock Final - model answer key</div><div class="d">Mechanics · same folder</div></a>
+  <a class="row" href="https://drive.google.com/file/d/1-bqRK0dX0B3CgKCINOa8ZmFUioQwHI1x/view" target="_blank" rel="noopener"><div class="t">Mechanics 2 - twelve reference problems</div><div class="d">Mechanics · 02 - Questions &amp; Practice / Solved Questions</div></a>
+  <a class="row" href="https://drive.google.com/file/d/19WauKYoiEQCANLEsqARK1NbEJfIR_dMO/view" target="_blank" rel="noopener"><div class="t">Mechanics 1 - the doctor's three midterm questions, worked</div><div class="d">Mechanics · same folder</div></a>
+  <a class="row" href="https://drive.google.com/file/d/1ACYUVmY-BfTNCUJXhN20_PdwvY_qTJ51/view" target="_blank" rel="noopener"><div class="t">03 - Three views - front plan side</div><div class="d">Drawing · 06 - Videos - board lessons · 2:05</div></a>
+  <a class="row" href="https://drive.google.com/file/d/1LXdbZwbzdv0P4ChMCppG9-zQNl1zGTDE/view" target="_blank" rel="noopener"><div class="t">02 - Isometric - axes box and ellipse</div><div class="d">Drawing · same folder · 2:06</div></a>
+  <a class="row" href="https://drive.google.com/file/d/1jpIEiVPu2lZJR_xD1pYhUaAAOlF-vbEW/view" target="_blank" rel="noopener"><div class="t">01 - Tangency - every fillet and tangent arc</div><div class="d">Drawing · same folder · approved cut, 3:16</div></a>
+  <a class="row" href="https://drive.google.com/file/d/1C8Gz1p41WHH3MjOk8RLRCxik3y9grR0n/view" target="_blank" rel="noopener"><div class="t">Physics - Lecture 02 - Vectors</div><div class="d">Physics · Videos / English Videos · 3:13</div></a>
+  <a class="row" href="https://drive.google.com/file/d/1ry3pDaWut4S2PZ8b7eWumQcXiIBJjrk4/view" target="_blank" rel="noopener"><div class="t">Chemistry - Unit 04 - Thermochemistry</div><div class="d">Chemistry · Videos / English Videos · 3:40</div></a>
+</div>
+
+<footer>
+  This page is only a map of links. Every link opens the original folder as it is, and no course file was moved or changed.
+  <br>Ethics is left exactly where it was. Its final covers the last three lectures only — 4, 5 and 6 — confirmed in writing by Dr. Amr Tohamy.
+</footer>
+
+</div>
+
+<a id="examBtn" href="#exams" role="button" aria-label="جدول الامتحانات" aria-controls="exams">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+  </svg>
+</a>
+<div id="exams" dir="rtl" lang="ar" role="dialog" aria-label="جدول الامتحانات">
+  <div class="ph"><b>جدول الامتحانات</b><a class="x" href="#top" aria-label="إغلاق">✕</a></div>
+  <h4>إنجليزي — وحدة متطلبات الجامعة</h4>
+  <table>
+    <thead><tr><th style="width:19%">اليوم</th><th style="width:35%">الساعة</th><th>الفئة</th></tr></thead>
+    <tbody>
+      <tr class=""><td class="sched-day">الاثنين ٢١ ديسمبر</td><td class="nowrap sched-time">من ١٠:٠٠ إلى ١٢:٠٠</td><td class="sub"><span dir="ltr">ENG Foundation</span> — Computer Science, Engineering, Design and Arts, Mass Communication</td></tr>
+      <tr class=""><td class="sched-day">الاثنين ٢١ ديسمبر</td><td class="nowrap sched-time">من ١٢:٣٠ إلى ١٤:٣٠</td><td class="sub"><span dir="ltr">ENG Foundation</span> — Physical Therapy, Dentistry, Pharmacy, Business Administration</td></tr>
+      <tr class=""><td class="sched-day">الثلاثاء ٢٢ ديسمبر</td><td class="nowrap sched-time">من ١٠:٠٠ إلى ١٢:٠٠</td><td class="sub"><span dir="ltr">ENG 99</span> — كل الكليات</td></tr>
+      <tr class=""><td class="sched-day">الثلاثاء ٢٢ ديسمبر</td><td class="nowrap sched-time">من ١٢:٣٠ إلى ١٤:٣٠</td><td class="sub"><span dir="ltr">ENG 100</span> — كل الكليات</td></tr>
+      <tr class="mine"><td class="sched-day">الأربعاء ٢٣ ديسمبر</td><td class="nowrap sched-time">من ١٠:٠٠ إلى ١٢:٠٠</td><td class="sub"><span dir="ltr">ENG 101</span> — كل الكليات<span class="me">إنت</span></td></tr>
+      <tr class=""><td class="sched-day">الأربعاء ٢٣ ديسمبر</td><td class="nowrap sched-time">من ١٢:٣٠ إلى ١٤:٣٠</td><td class="sub"><span dir="ltr">ENG 102</span> — كل الكليات</td></tr>
+    </tbody>
+  </table>
+  <h4>بقية المواد</h4>
+  <table>
+    <thead><tr><th style="width:26%">المادة</th><th style="width:26%">الكود</th><th style="width:24%">اليوم</th><th style="width:24%">الساعة</th></tr></thead>
+    <tbody>
+      <tr><td>ميكانيكا</td><td class="code">BSE005n</td><td class="nowrap soon">لسه</td><td class="nowrap soon">لسه</td></tr>
+      <tr><td>فيزياء</td><td class="code">BSE003n</td><td class="nowrap soon">لسه</td><td class="nowrap soon">لسه</td></tr>
+      <tr><td>رياضيات</td><td class="code">BSE001n</td><td class="nowrap soon">لسه</td><td class="nowrap soon">لسه</td></tr>
+      <tr><td>كيمياء</td><td class="code">BSE008n</td><td class="nowrap soon">لسه</td><td class="nowrap soon">لسه</td></tr>
+      <tr><td>رسم هندسي</td><td class="code">BSE007n</td><td class="nowrap soon">لسه</td><td class="nowrap soon">لسه</td></tr>
+      <tr><td>أخلاقيات</td><td class="code">HUM001n</td><td class="nowrap soon">لسه</td><td class="nowrap soon">لسه</td></tr>
+    </tbody>
+  </table>
+</div>
+<a id="examBackdrop" href="#top" aria-hidden="true" tabindex="-1"></a>
+<script>
+(function(){
+  var p=document.getElementById('exams'),b=document.getElementById('examBtn');
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){p.classList.remove('open');if(location.hash==='#exams'){location.hash='#top';}}});
+  b.addEventListener('click',function(){p.classList.add('open');});
+  document.getElementById('examBackdrop').addEventListener('click',function(){p.classList.remove('open');});
+  document.querySelector('#exams .x').addEventListener('click',function(){p.classList.remove('open');});
+})();
+</script>
+
+</body>
+</html>
+

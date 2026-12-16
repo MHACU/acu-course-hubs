@@ -288,30 +288,21 @@
     html += '<div class="frame">' +
       '<div class="pv-head"><span class="live" aria-hidden="true"></span>' +
       '<span class="lbl">Preview</span><span class="nm">' + esc(f.name) + "</span>" +
-      '<button type="button" class="pv-btn" id="pv-expand" aria-pressed="false">Expand</button></div>' +
-      '<div class="pv-stage" id="pv-stage" data-mode="fit"><div class="pv-scaler" id="pv-scaler">' +
-      '<iframe src="' + esc(f.preview) + '" title="' + esc(f.name) +
-      '" loading="lazy" referrerpolicy="no-referrer"></iframe></div></div>' +
-      '<div class="pv-foot"><span>Nothing showing?</span>' +
-      '<a href="' + esc(f.web) + '" target="_blank" rel="noopener">Open in Drive</a>' +
-      '<a href="' + esc(f.download) + '" target="_blank" rel="noopener">Download</a>' +
-      '<span>Large files always open in Drive.</span></div></div>';
+      '<a class="pv-btn" href="' + esc(f.preview) + '" target="_blank" rel="noopener">Full preview</a></div>' +
+      '<a class="pv-shot" href="' + esc(f.web) + '" target="_blank" rel="noopener" ' +
+      'aria-label="Open ' + esc(f.name) + ' in Drive">' +
+      '<img src="https://drive.google.com/thumbnail?id=' + esc(f.id) + '&sz=w1000" alt="" loading="lazy" ' +
+      'onerror="this.parentNode.classList.add(\'fail\')"></a>' +
+      '<div class="pv-cap">' +
+      (f.kind === "video" ? "Opening frame"
+        : /^(archive|text|page|html)$/.test(f.kind) ? "This file has no page image"
+        : "First page") +
+      " \u00b7 tap to open the whole file in Drive</div></div>";
     html += foot();
     app.innerHTML = html;
     window.scrollTo(0, 0);
-    wirePreview();
   }
 
-  function wirePreview() {
-    var stage = byId("pv-stage"), btn = byId("pv-expand");
-    if (!stage || !btn) return;
-    btn.addEventListener("click", function () {
-      var on = stage.classList.toggle("expanded");
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      btn.textContent = on ? "Shrink" : "Expand";
-      if (on) stage.scrollIntoView({ block: "start" });
-    });
-  }
 
   /* ---------- timetable ---------- */
   function viewTimetable() {
